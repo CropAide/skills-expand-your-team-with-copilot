@@ -52,7 +52,10 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.dataset.theme = isDark ? "dark" : "light";
     themeIcon.textContent = isDark ? "☀️" : "🌙";
     themeLabel.textContent = isDark ? "Light mode" : "Dark mode";
-    themeToggle.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
+    themeToggle.setAttribute(
+      "aria-label",
+      `Switch to ${isDark ? "light" : "dark"} mode`
+    );
     themeToggle.setAttribute("aria-pressed", String(isDark));
     localStorage.setItem("theme", isDark ? "dark" : "light");
   }

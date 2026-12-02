@@ -619,6 +619,10 @@ footer {
     margin-bottom: 15px;
   }
 
+  header {
+    padding-top: 44px;
+  }
+
   .main-content-layout {
     flex-direction: column;
   }
