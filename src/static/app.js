@@ -12,11 +12,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const searchInput = document.getElementById("activity-search");
   const searchButton = document.getElementById("search-button");
   const categoryFilters = document.querySelectorAll(".category-filter");
+  const difficultyFilters = document.querySelectorAll(".difficulty-filter");
   const dayFilters = document.querySelectorAll(".day-filter");
   const timeFilters = document.querySelectorAll(".time-filter");
 
   // Authentication elements
   const loginButton = document.getElementById("login-button");
+  const themeToggle = document.getElementById("theme-toggle");
+  const themeIcon = document.getElementById("theme-icon");
+  const themeLabel = document.getElementById("theme-label");
   const userInfo = document.getElementById("user-info");
   const displayName = document.getElementById("display-name");
   const logoutButton = document.getElementById("logout-button");
@@ -37,12 +41,31 @@ document.addEventListener("DOMContentLoaded", () => {
   // State for activities and filters
   let allActivities = {};
   let currentFilter = "all";
+  let currentDifficulty = "";
   let searchQuery = "";
   let currentDay = "";
   let currentTimeRange = "";
 
   // Authentication state
   let currentUser = null;
+
+  function setTheme(theme) {
+    const isDark = theme === "dark";
+    document.body.dataset.theme = isDark ? "dark" : "light";
+    themeIcon.textContent = isDark ? "☀️" : "🌙";
+    themeLabel.textContent = isDark ? "Light mode" : "Dark mode";
+    themeToggle.setAttribute(
+      "aria-label",
+      `Switch to ${isDark ? "light" : "dark"} mode`
+    );
+    themeToggle.setAttribute("aria-pressed", String(isDark));
+    localStorage.setItem("theme", isDark ? "dark" : "light");
+  }
+
+  setTheme(localStorage.getItem("theme") === "dark" ? "dark" : "light");
+  themeToggle.addEventListener("click", () => {
+    setTheme(document.body.dataset.theme === "dark" ? "light" : "dark");
+  });
 
   // Time range mappings for the dropdown
   const timeRanges = {
@@ -295,10 +318,12 @@ document.addEventListener("DOMContentLoaded", () => {
       };
 
       const startTime = formatTime(details.schedule_details.start_time);
-      const endTime = details.schedule_details.end_time;
+      const endTime = details.schedule_details.end_time
+        ? formatTime(details.schedule_details.end_time)
+        : null;
 
       return endTime
-        ? `${days}, ${startTime} - ${formatTime(endTime)}`
+        ? `${days}, ${startTime} - ${endTime}`
         : `${days}, ${startTime}`;
     }
 
@@ -424,6 +449,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // Apply category filter
       if (currentFilter !== "all" && activityType !== currentFilter) {
+        return;
+      }
+
+      if (
+        (currentDifficulty === "all" && details.difficulty) ||
+        (currentDifficulty && currentDifficulty !== "all" &&
+          details.difficulty !== currentDifficulty)
+      ) {
         return;
       }
 
@@ -573,6 +606,15 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
     `;
 
+    if (details.difficulty) {
+      const difficulty = document.createElement("p");
+      const label = document.createElement("strong");
+      label.textContent = "Difficulty: ";
+      difficulty.appendChild(label);
+      difficulty.appendChild(document.createTextNode(details.difficulty));
+      activityCard.querySelector("p").after(difficulty);
+    }
+
     // Add click handlers for delete buttons
     const deleteButtons = activityCard.querySelectorAll(".delete-participant");
     deleteButtons.forEach((button) => {
@@ -613,6 +655,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // Update current filter and display filtered activities
       currentFilter = button.dataset.category;
+      displayFilteredActivities();
+    });
+  });
+
+  difficultyFilters.forEach((button) => {
+    button.addEventListener("click", () => {
+      difficultyFilters.forEach((btn) => btn.classList.remove("active"));
+      button.classList.add("active");
+      currentDifficulty = button.dataset.difficulty;
       displayFilteredActivities();
     });
   });
